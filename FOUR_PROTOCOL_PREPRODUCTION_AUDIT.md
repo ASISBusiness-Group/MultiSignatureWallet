@@ -260,3 +260,80 @@ The expected workflow paths `.github/workflows/security.yml` and `.github/workfl
 | Production authorization | WITHHELD |
 
 **Final audit disposition: DO NOT DEPLOY.** This preliminary four-protocol review identifies remediation requirements. It does not certify the wallet as secure.
+
+
+## Re-review addendum — 2026-11-28
+
+### Re-review identity and evidence boundary
+
+- Reviewed branch: security/harden-main-yul-baseline.
+- Re-review starting head: f5ce382f8db35674bee537293b36db6994278bdb.
+- Primary source: MultiSignatureWallet.yul.
+- Primary source blob SHA remains 0f1ec7559ca782a6dda527a1d845db999bfe9f79.
+- Review method: GitHub repository tree and source/document inspection. No compiler, EVM, deployment, fuzzing, or formal-verification execution was performed.
+
+This addendum corrects and extends the earlier static review. It does not change the runtime source or upgrade the assurance level.
+
+### Confirmed re-review observations
+
+**P3-F05 — Runtime calldata and dynamic-offset bounds are not explicitly validated (HIGH verification priority).**
+
+The runtime copies calldata to memory and then reads fixed memory positions for the bytes length, dynamic-data offset, and signature offset. It calculates the signature location from the supplied offset and iterates according to the stored threshold. The reviewed source does not visibly establish all of the following before those reads:
+
+- minimum calldata length for the fixed ABI head;
+- canonical and aligned dynamic offsets;
+- dynamic offsets remaining within the actual calldata;
+- declared byte lengths fitting within the calldata without arithmetic overflow;
+- signature-array length being sufficient for the configured threshold;
+- non-overlap and ordering of the dynamic regions.
+
+CALLDATACOPY does not itself prove that the requested bytes existed in calldata; bytes beyond the available input are zero-filled in memory. This is therefore a concrete input-validation gap. It is not represented as a demonstrated exploit because no EVM execution or adversarial runtime test was performed.
+
+**Required action:** implement checked ABI decoding or equivalent explicit bounds checks only after Gate A; add the expanded EX tests in the implementation gate; require malformed inputs to revert before hashing, signature recovery, storage mutation, or delegatecall.
+
+**P4-F06 — Existing tests deploy embedded legacy bytecode, not bytecode built from the Yul source (HIGH).**
+
+The README publishes creation bytecode beginning 0x386101376000396000.... Its initial opcodes encode CODESIZE; PUSH2 0x0137; PUSH1 0; CODECOPY, corroborating the 311-byte constructor prefix assumption for that published artifact.
+
+The Factory in tests/test.Basics.sol manually writes the same bytecode into memory with a sequence of mstore operations and deploys it using create. Constructor arguments are written beginning at memory offset 1311, which is 1000 + 311. tests/test.Draft.sol also embeds that same 311-byte artifact, while MultiSignatureWallet_Draft.yul declares a 312-byte prefix and a different weighted storage/signature design.
+
+This confirms that the existing test harness is not a source-to-bytecode build pipeline for either current Yul source. The Basic tests exercise a manually maintained legacy artifact; the Draft tests do not establish that the Draft Yul source is being compiled and tested.
+
+**Required action:** replace the embedded literals with creation bytecode generated from the exact Yul source and pinned compiler configuration. Keep a stale-artifact test that fails whenever source or compiler settings change without regenerating the bytecode.
+
+**P4-F07 — No executable GitHub Actions workflow was found (HIGH release-process gap).**
+
+The recursive repository tree contains .github/workflows/main.yml, but the file contains only a newline. No other workflow definition was present in the inspected workflow directory, and the commit workflow-run query returned no runs. The accurate finding is therefore not that the workflow directory is absent; it exists but contains an empty workflow file.
+
+**Required action:** add a real CI workflow after the build command and compiler provenance are established. It must fail closed on compiler identity drift, build mismatch, stale embedded bytecode, and failed tests.
+
+**P4-F08 — Package entry-point declaration does not resolve to a tracked file (LOW).**
+
+package.json declares scripts/build.js as its main entry, but the recursive tree contains no scripts/build.js. The declared test script invokes testeth ./tests/; it does not compile MultiSignatureWallet.yul. This is a packaging inconsistency and further evidence that the manifest does not define the required Yul build pipeline. It is not, by itself, proof that the test command cannot run.
+
+**Required action:** either add and verify the intended entry-point file or correct the manifest after determining the package's supported use. Do not invent a build script before compiler provenance is established.
+
+**P4-F09 — Generated bundler cache is tracked (LOW repository-hygiene issue).**
+
+The repository tree contains a large .cache/ directory. The current .gitignore excludes node_modules but not .cache/. Sampled cache entries contain generated dependency metadata and local build paths. A complete secret scan of every cache artifact was not performed, so no repository-wide clean-secret conclusion is made here.
+
+**Required action:** ignore future .cache/ output and separately review whether the already tracked cache files should be removed. Do not bulk-delete them as part of this audit update.
+
+### Additional precision on earlier findings
+
+- The README's published bytecode and the test harness corroborate the historical 311-byte prefix, but do not prove that the checked-in Yul source was compiled into that exact bytecode by a known compiler.
+- The npm lockfile pins the direct npm solc package at 0.5.8 and testeth at 0.1.4; the testeth dependency tree includes a nested solc 0.5.3. This does not identify the historical native compiler executable, its hash, optimizer settings, or EVM target.
+- The earlier zero-threshold finding remains CRITICAL at source level: the constructor visibly stores the supplied threshold without a nonzero check, and the runtime signature loop is bounded by that stored value. Runtime exploit reproduction remains NOT PERFORMED.
+- The helper/shim variants use different storage conventions and must remain separate from the primary implementation unless a compatibility redesign is independently specified and tested.
+- The low-s item remains a signature-canonicalization policy requirement; high-s acceptance alone is not asserted here to be an authorization bypass.
+
+### Updated protocol decision
+
+| Protocol | Re-review decision |
+|---|---|
+| 1 — Cryptographic signing and replay protection | FAIL / NOT REMEDIATED |
+| 2 — Signer authorization and constructor invariants | FAIL / CRITICAL SOURCE-LEVEL PATH |
+| 3 — Execution authority and storage integrity | FAIL / CALLDATA VALIDATION GAP ADDED |
+| 4 — Build provenance, test linkage, and release evidence | FAIL / EMBEDDED BYTECODE AND EMPTY CI CONFIRMED |
+
+**Release decision remains unchanged: PRODUCTION AUTHORIZATION WITHHELD.** No runtime code was changed by this re-review.
