@@ -15,7 +15,7 @@ Related source reviewed: `Reference.sol`, `MultiSignatureWalletHelpers.sol`, `Mu
 
 Relevant observed blob identifiers at inspection:
 - `README.md`: `a990074b5ffea02c10b76dae46edd60c90421842`
-- `MultiSignatureWallet.yul`: `(fetch output available in review record; pin exact blob SHA in implementation commit)`
+- `MultiSignatureWallet.yul`: `0f1ec7559ca782a6dda527a1d845db999bfe9f79`
 - `MultiSignatureWallet_EIP712Shim.yul`: `d4c94f66602988827597b645ef9d4d3ba62357a7`
 - `MultiSignatureWallet_EthSign.yul`: `abd1f69960376e706611de3fd9169141c19d690b`
 - `MultiSignatureWalletHelpers.sol`: `7bcd58694193fca1201d98a383750f2fb857d926`
@@ -24,7 +24,7 @@ Relevant observed blob identifiers at inspection:
 - `tests/config.js`: `a623ba9e22e18ec0a61ba9284d1f19e671316bbd`
 - `tests/test.Basics.sol`: `de562602c51b4849cd38fab0c5d7a1601279c059`
 
-The main Yul source documents this storage layout:
+Base commit observed for `master`: `7c0acdf26a5be900e4b59e3ee1436e19356793e8` (2023-04-30).\n\nThe main Yul source documents this storage layout:
 - `address()`: required signature threshold
 - `address() + 1`: transaction nonce
 - signer address: signer-address authorization mapping
