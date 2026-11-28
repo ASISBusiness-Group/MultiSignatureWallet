@@ -277,3 +277,15 @@ The above copyright notice and this permission notice shall be included in all c
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
+
+
+## Security status — 2026-11-28
+
+The primary Yul implementation has received a preliminary static source and repository review. The review identified unresolved authorization, signing-domain, execution-authority, calldata-validation, and build-provenance issues.
+
+This review is **not** an independent security audit, runtime test report, formal verification, or production certification. The current test harness deploys embedded bytecode and does not establish that the checked-in Yul source is the artifact under test. Production authorization is withheld.
+
+- [Four-Protocol Preproduction Security Audit](FOUR_PROTOCOL_PREPRODUCTION_AUDIT.md)
+- [Implementation Gate and Security Test Specification](IMPLEMENTATION_GATE_AND_SECURITY_TEST_SPEC.md)
+
+Do not treat this experimental implementation as production-ready or use it to custody funds until the findings are remediated and independently verified.
