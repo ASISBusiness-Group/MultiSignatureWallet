@@ -68,12 +68,18 @@ const input = {
   }
 };
 
+const inputText = JSON.stringify(input, null, 2) + "\\n";
+writeFile("compiler-input.json", inputText);
+
 let output;
 try {
   output = JSON.parse(solc.compile(JSON.stringify(input)));
 } catch (error) {
   fail("compiler API threw: " + (error && error.message ? error.message : error));
 }
+
+const outputText = JSON.stringify(output, null, 2) + "\\n";
+writeFile("compiler-output.json", outputText);
 
 const diagnostics = Array.isArray(output.errors) ? output.errors : [];
 const fatal = diagnostics.filter(item => item.severity === "error");
@@ -147,6 +153,7 @@ const manifest = {
     optimizer_enabled: false,
     evm_version: "not explicitly set; compiler 0.5.8 Yul mode documentation describes EVM 1.0 as the supported target"
   },
+  compiler_input_sha256: sha256(Buffer.from(inputText, "utf8")),
   output: {
     source_name: artifact.sourceName,
     object_name: artifact.contractName,
@@ -154,7 +161,7 @@ const manifest = {
     creation_bytecode_sha256: sha256(Buffer.from(creationHex, "hex")),
     runtime_bytecode_bytes: runtimeHex ? runtimeHex.length / 2 : null,
     runtime_bytecode_sha256: runtimeHex ? sha256(Buffer.from(runtimeHex, "hex")) : null,
-    compiler_output_sha256: sha256(Buffer.from(JSON.stringify(output), "utf8"))
+    compiler_output_sha256: sha256(Buffer.from(outputText, "utf8"))
   },
   diagnostics: diagnostics.map(item => ({
     severity: item.severity,
