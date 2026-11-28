@@ -17,6 +17,7 @@ const solc = require("solc");
 const ROOT = path.resolve(__dirname, "..");
 const SOURCE = path.join(ROOT, "MultiSignatureWallet.yul");
 const OUT = path.join(ROOT, ".build", "yul");
+fs.mkdirSync(OUT, { recursive: true });
 const EXPECTED_VERSION = "0.5.8+commit.23d335f2";
 
 function sha256(data) {
