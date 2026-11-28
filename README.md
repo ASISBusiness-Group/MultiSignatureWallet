@@ -289,3 +289,21 @@ This review is **not** an independent security audit, runtime test report, forma
 - [Implementation Gate and Security Test Specification](IMPLEMENTATION_GATE_AND_SECURITY_TEST_SPEC.md)
 
 Do not treat this experimental implementation as production-ready or use it to custody funds until the findings are remediated and independently verified.
+
+
+## Reproducible Yul build driver (initial)
+
+The repository includes a build driver for the checked-in Yul source. It uses the locked Solidity compiler package version **0.5.8** through its Standard JSON API.
+
+```sh
+npm ci
+npm run build:yul
+```
+
+The driver checks the compiler version string, compiles `MultiSignatureWallet.yul` as Yul, and writes bytecode, compiler input/output, and a SHA-256 manifest under `.build/yul/`. Generated files are intentionally ignored by Git.
+
+This is an **initial build pipeline**, not a claim that the historical 311-byte artifact has been reproduced. The optimizer is explicitly disabled in this initial profile because the historical optimizer settings have not been established. The exact installed compiler payload hash is recorded in each build manifest.
+
+The driver has not yet been executed in a controlled environment as part of this change. Its first real run must be reviewed for compiler diagnostics and output shape. Compare generated creation/runtime bytecode with the published and embedded artifacts before treating the result as a historical reproduction. The existing test suite is not yet wired to deploy this generated output.
+
+**Build status: IMPLEMENTED, EXECUTION PENDING. Gate A remains BLOCKED. Production authorization remains WITHHELD.**
