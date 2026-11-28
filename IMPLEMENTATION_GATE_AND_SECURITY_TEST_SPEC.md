@@ -178,3 +178,41 @@ No gate has been executed by adding this specification.
 - Production authorization: WITHHELD
 
 **Recommendation:** Gate A is the immediate next step. Do not change the wallet's execution logic until the build can prove which bytecode is actually being tested.
+
+
+## Re-review additions — 2026-11-28
+
+The repository re-review added the following acceptance requirements. These are specifications only; none has been executed.
+
+### Additional calldata tests
+
+| Test ID | Scenario | Required result |
+|---|---|---|
+| EX-015 | Calldata shorter than the complete fixed ABI head | Revert before any hash, storage write, or delegatecall |
+| EX-016 | Dynamic bytes offset is unaligned, overlaps the head, or exceeds calldata | Revert |
+| EX-017 | Declared bytes length exceeds remaining calldata or causes checked-arithmetic overflow | Revert |
+| EX-018 | Signature offset is malformed or outside calldata | Revert |
+| EX-019 | Signature array contains fewer than threshold × 3 signature words | Revert |
+| EX-020 | Dynamic bytes and signatures regions overlap or use non-canonical ordering | Revert |
+| EX-021 | Zero-threshold deployment followed by arbitrary nonempty calldata | Deployment must reject the threshold; execution must never reach delegatecall without the required quorum |
+
+### Additional build and repository-integrity tests
+
+| Test ID | Scenario | Required result |
+|---|---|---|
+| CI-008 | Compile the exact MultiSignatureWallet.yul source and deploy that generated creation bytecode in tests | Test artifact source commit and blob SHA match the compiled source |
+| CI-009 | Modify Yul source without regenerating test bytecode | CI fails |
+| CI-010 | Compare MultiSignatureWallet_Draft.yul with the artifact used by tests/test.Draft.sol | CI fails on source/artifact mismatch |
+| CI-011 | Workflow file is empty or required workflow is absent | Release gate fails |
+| CI-012 | Package manifest main target does not exist | Packaging check fails or manifest is corrected |
+| CI-013 | Build cache appears as a newly tracked artifact | Repository hygiene check flags it |
+
+### Gate A evidence update
+
+The README bytecode prefix and the tests/test.Basics.sol factory corroborate the 311-byte prefix and show that tests deploy an embedded artifact. They do not establish source-to-bytecode provenance. The draft test also embeds the legacy primary artifact while the Draft Yul source has a different 312-byte/weighted design.
+
+The recursive tree contains an empty .github/workflows/main.yml; no executable workflow definition was found in the workflow directory. The package manifest's main target, scripts/build.js, is absent from the tracked tree. The direct npm solc package is locked at 0.5.8, while testeth has a nested solc 0.5.3; neither fact identifies the native compiler binary used for the historical artifact.
+
+The .cache/ directory is tracked and is not excluded by the current .gitignore. Ignore future cache output and separately review tracked cache cleanup; do not delete it as an incidental audit change.
+
+**Gate A remains OPEN.** No compiler invocation, bytecode reproduction, offset validation, or runtime test was performed in this re-review.
