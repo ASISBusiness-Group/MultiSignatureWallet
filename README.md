@@ -277,3 +277,33 @@ The above copyright notice and this permission notice shall be included in all c
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
+
+
+## Security status — 2026-11-28
+
+The primary Yul implementation has received a preliminary static source and repository review. The review identified unresolved authorization, signing-domain, execution-authority, calldata-validation, and build-provenance issues.
+
+This review is **not** an independent security audit, runtime test report, formal verification, or production certification. The current test harness deploys embedded bytecode and does not establish that the checked-in Yul source is the artifact under test. Production authorization is withheld.
+
+- [Four-Protocol Preproduction Security Audit](FOUR_PROTOCOL_PREPRODUCTION_AUDIT.md)
+- [Implementation Gate and Security Test Specification](IMPLEMENTATION_GATE_AND_SECURITY_TEST_SPEC.md)
+
+Do not treat this experimental implementation as production-ready or use it to custody funds until the findings are remediated and independently verified.
+
+
+## Reproducible Yul build driver (initial)
+
+The repository includes a build driver for the checked-in Yul source. It uses the locked Solidity compiler package version **0.5.8** through its Standard JSON API.
+
+```sh
+npm ci
+npm run build:yul
+```
+
+The driver checks the compiler version string, compiles `MultiSignatureWallet.yul` as Yul, and writes bytecode, compiler input/output, and a SHA-256 manifest under `.build/yul/`. Generated files are intentionally ignored by Git.
+
+This is an **initial build pipeline**, not a claim that the historical 311-byte artifact has been reproduced. The optimizer is explicitly disabled in this initial profile because the historical optimizer settings have not been established. The exact installed compiler payload hash is recorded in each build manifest.
+
+The driver has not yet been executed in a controlled environment as part of this change. Its first real run must be reviewed for compiler diagnostics and output shape. Compare generated creation/runtime bytecode with the published and embedded artifacts before treating the result as a historical reproduction. The existing test suite is not yet wired to deploy this generated output.
+
+**Build status: IMPLEMENTED, EXECUTION PENDING. Gate A remains BLOCKED. Production authorization remains WITHHELD.**
