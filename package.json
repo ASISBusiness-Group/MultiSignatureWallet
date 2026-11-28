@@ -9,7 +9,8 @@
   "scripts": {
     "example": "parcel scripts/index.html",
     "build:example": "parcel build scripts/index.html",
-    "test": "testeth ./tests/"
+    "test": "testeth ./tests/",
+    "build:yul": "node scripts/build-yul.js"
   },
   "repository": {
     "type": "git",
@@ -31,7 +32,7 @@
   },
   "homepage": "https://github.com/SilentCicero/multisignaturewallet#readme",
   "devDependencies": {
-    "solc": "^0.5.8",
+    "solc": "0.5.8",
     "testeth": "^0.1.4"
   }
 }
