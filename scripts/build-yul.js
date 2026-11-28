@@ -78,7 +78,7 @@ try {
   fail("compiler API threw: " + (error && error.message ? error.message : error));
 }
 
-const outputText = JSON.stringify(output, null, 2) + "\\n";
+const outputText = JSON.stringify(output, null, 2) + "\n";
 writeFile("compiler-output.json", outputText);
 
 const diagnostics = Array.isArray(output.errors) ? output.errors : [];
