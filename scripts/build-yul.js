@@ -68,7 +68,7 @@ const input = {
   }
 };
 
-const inputText = JSON.stringify(input, null, 2) + "\\n";
+const inputText = JSON.stringify(input, null, 2) + "\n";
 writeFile("compiler-input.json", inputText);
 
 let output;
@@ -84,7 +84,6 @@ writeFile("compiler-output.json", outputText);
 const diagnostics = Array.isArray(output.errors) ? output.errors : [];
 const fatal = diagnostics.filter(item => item.severity === "error");
 if (fatal.length) {
-  writeFile("compiler-output.json", JSON.stringify(output, null, 2) + "\n");
   fail("compiler reported " + fatal.length + " error(s); see compiler-output.json");
 }
 
@@ -108,7 +107,6 @@ for (const sourceName of Object.keys(contracts)) {
 }
 
 if (candidates.length !== 1) {
-  writeFile("compiler-output.json", JSON.stringify(output, null, 2) + "\n");
   fail("expected exactly one Yul bytecode object; found " + candidates.length +
        ". Inspect compiler-output.json before changing extraction logic.");
 }
@@ -125,12 +123,8 @@ if (runtimeHex && !/^(?:[0-9a-fA-F]{2})+$/.test(runtimeHex)) {
   fail("compiler returned malformed runtime bytecode");
 }
 
-fs.mkdirSync(OUT, { recursive: true });
 writeFile("creation-bytecode.hex", creationHex.toLowerCase() + "\n");
 if (runtimeHex) writeFile("runtime-bytecode.hex", runtimeHex.toLowerCase() + "\n");
-writeFile("compiler-input.json", JSON.stringify(input, null, 2) + "\n");
-writeFile("compiler-output.json", JSON.stringify(output, null, 2) + "\n");
-
 const runId = new Date().toISOString().replace(/[:.]/g, "-") +
               "-" + crypto.randomBytes(6).toString("hex");
 const manifest = {
