@@ -9,7 +9,7 @@ interface Vm {
     function expectRevert() external;
     function chainId(uint256 newChainId) external;
     function deal(address account, uint256 newBalance) external;
-    function assume(bool condition) external;
+    function assume(bool condition) external pure;
 }
 
 contract Receiver {
