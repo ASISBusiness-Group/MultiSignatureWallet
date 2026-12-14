@@ -43,7 +43,7 @@ This branch prepares audit procedures only. It does not deploy, broadcast transa
 | P2 | AUTOMATED TEST SUBSET PASS; SIGNER EVIDENCE PENDING |
 | P3 | AUTOMATED TEST SUBSET PASS; ADVERSARIAL REVIEW PENDING |
 | P4 | PARTIAL AUTOMATED TEST PASS; STORAGE REVIEW PENDING |
-| CI regression | 23 passed; 0 failed; 0 skipped |
+| CI regression | 26 passed; 0 failed; 0 skipped |
 | Independent audit | NOT PERFORMED |
 | Production release | BLOCKED |
 | Deployment | NOT AUTHORIZED |
