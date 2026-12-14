@@ -43,7 +43,7 @@ contract ASISMasterSafe {
     error InvalidDestination();
     error InvalidGasLimit();
     error ReentrantExecution();
-    error ExecutionFailed(bytes returnData);
+    error ExecutionFailed();
 
     constructor(address[] memory owners_) payable {
         if (owners_.length != OWNER_COUNT) revert InvalidOwnerCount();
@@ -118,7 +118,7 @@ contract ASISMasterSafe {
         _entered = true;
 
         bytes32 digest = _transactionDigest(to, value, gasLimit, keccak256(data));
-        address previous;
+        address previous = address(0);
 
         for (uint256 i; i < THRESHOLD; ++i) {
             address signer = _recover(digest, signatures[i]);
@@ -130,12 +130,12 @@ contract ASISMasterSafe {
         uint256 executedNonce = nonce;
         nonce = executedNonce + 1;
 
-        (bool success, bytes memory result) = to.call{gas: gasLimit, value: value}(data);
-        if (!success) revert ExecutionFailed(result);
+        emit TransactionExecuted(executedNonce, to, value, gasLimit, keccak256(data));
+        (bool success,) = to.call{gas: gasLimit, value: value}(data);
+        if (!success) revert ExecutionFailed();
 
         _entered = false;
-        emit TransactionExecuted(executedNonce, to, value, gasLimit, keccak256(data));
-        return result;
+        return "";
     }
 
     function _recover(bytes32 digest, bytes calldata signature) private pure returns (address signer) {
