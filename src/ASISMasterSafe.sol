@@ -17,8 +17,7 @@ contract ASISMasterSafe {
         keccak256("Transaction(uint256 nonce,address to,uint256 value,uint256 gasLimit,bytes32 dataHash)");
 
     // secp256k1n / 2, enforcing canonical low-s signatures.
-    uint256 private constant SECP256K1_HALF_ORDER =
-        0x7fffffffffffffffffffffffffffffff5d576e7357a4501ddfe92f46681b20a0;
+    uint256 private constant SECP256K1_HALF_ORDER = 0x7fffffffffffffffffffffffffffffff5d576e7357a4501ddfe92f46681b20a0;
 
     address[OWNER_COUNT] private _owners;
     mapping(address => bool) private _isOwner;
@@ -26,11 +25,7 @@ contract ASISMasterSafe {
     bool private _entered;
 
     event TransactionExecuted(
-        uint256 indexed nonce,
-        address indexed to,
-        uint256 value,
-        uint256 gasLimit,
-        bytes32 dataHash
+        uint256 indexed nonce, address indexed to, uint256 value, uint256 gasLimit, bytes32 dataHash
     );
 
     error InvalidOwnerCount();
@@ -68,48 +63,33 @@ contract ASISMasterSafe {
     }
 
     function domainSeparator() public view returns (bytes32) {
-        return keccak256(
-            abi.encode(
-                DOMAIN_TYPEHASH,
-                NAME_HASH,
-                VERSION_HASH,
-                block.chainid,
-                address(this)
-            )
-        );
+        return keccak256(abi.encode(DOMAIN_TYPEHASH, NAME_HASH, VERSION_HASH, block.chainid, address(this)));
     }
 
-    function transactionDigest(
-        address to,
-        uint256 value,
-        uint256 gasLimit,
-        bytes calldata data
-    ) external view returns (bytes32) {
+    function transactionDigest(address to, uint256 value, uint256 gasLimit, bytes calldata data)
+        external
+        view
+        returns (bytes32)
+    {
         return _transactionDigest(to, value, gasLimit, keccak256(data));
     }
 
-    function _transactionDigest(
-        address to,
-        uint256 value,
-        uint256 gasLimit,
-        bytes32 dataHash
-    ) private view returns (bytes32) {
-        bytes32 structHash = keccak256(
-            abi.encode(TRANSACTION_TYPEHASH, nonce, to, value, gasLimit, dataHash)
-        );
+    function _transactionDigest(address to, uint256 value, uint256 gasLimit, bytes32 dataHash)
+        private
+        view
+        returns (bytes32)
+    {
+        bytes32 structHash = keccak256(abi.encode(TRANSACTION_TYPEHASH, nonce, to, value, gasLimit, dataHash));
         return keccak256(abi.encodePacked("\x19\x01", domainSeparator(), structHash));
     }
 
     /// @notice Executes one explicitly signed CALL after seven distinct owners authorize it.
     /// @dev Signatures must be 65-byte ECDSA signatures ordered by recovered address ascending.
     ///      The nonce update is atomic with the external call: a failed call reverts the nonce.
-    function execute(
-        address to,
-        uint256 value,
-        uint256 gasLimit,
-        bytes calldata data,
-        bytes[] calldata signatures
-    ) external returns (bytes memory returnData) {
+    function execute(address to, uint256 value, uint256 gasLimit, bytes calldata data, bytes[] calldata signatures)
+        external
+        returns (bytes memory returnData)
+    {
         if (_entered) revert ReentrantExecution();
         if (to == address(0)) revert InvalidDestination();
         if (gasLimit == 0) revert InvalidGasLimit();
