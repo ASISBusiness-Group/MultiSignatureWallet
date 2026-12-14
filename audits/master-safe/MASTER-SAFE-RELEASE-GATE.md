@@ -35,7 +35,22 @@ A green local test run is not an independent audit. A code review is not proof o
 
 This branch prepares audit procedures only. It does not deploy, broadcast transactions, sign messages, alter a live Safe, or authorize production use.
 
-## Initial status
+## Current status after automated regression run
+
+| Gate | Status |
+|---|---|
+| P1 | AUTOMATED TEST SUBSET PASS; REVIEW PENDING |
+| P2 | AUTOMATED TEST SUBSET PASS; SIGNER EVIDENCE PENDING |
+| P3 | AUTOMATED TEST SUBSET PASS; ADVERSARIAL REVIEW PENDING |
+| P4 | PARTIAL AUTOMATED TEST PASS; STORAGE REVIEW PENDING |
+| CI regression | 23 passed; 0 failed; 0 skipped |
+| Independent audit | NOT PERFORMED |
+| Production release | BLOCKED |
+| Deployment | NOT AUTHORIZED |
+
+The automated run is recorded in [AUTOMATED-TEST-RESULTS.md](AUTOMATED-TEST-RESULTS.md). It is not independent audit approval.
+
+## Initial status (historical)
 
 | Gate | Status |
 |---|---|
