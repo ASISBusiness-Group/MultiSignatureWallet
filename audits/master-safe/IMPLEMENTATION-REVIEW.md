@@ -24,7 +24,7 @@ This contract is a new, minimal, auditable candidate, not a patch to the histori
 
 ## Automated test execution
 
-GitHub Actions run [49246725872](https://github.com/ASISBusiness-Group/MultiSignatureWallet/actions/runs/49246725872) completed successfully against test commit `fea45767e025bad68c65071050ebd577efd76573`.
+GitHub Actions run [49247088365](https://github.com/ASISBusiness-Group/MultiSignatureWallet/actions/runs/49246725872) completed successfully against test commit `e0d76dc08bf98ceffb61421d38a61314134f5617`.
 
 - Foundry 1.10.1; Solidity 0.8.24.
 - Build and storage-layout inspection succeeded.
