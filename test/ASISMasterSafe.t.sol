@@ -8,11 +8,34 @@ interface Vm {
     function sign(uint256 privateKey, bytes32 digest) external returns (uint8 v, bytes32 r, bytes32 s);
     function expectRevert() external;
     function chainId(uint256 newChainId) external;
+    function deal(address account, uint256 newBalance) external;
 }
 
 contract Receiver {
     uint256 public total;
     function add(uint256 amount) external payable { total += amount; }
+}
+
+contract ReentrantTarget {
+    ASISMasterSafe private immutable wallet;
+
+    constructor(ASISMasterSafe wallet_) {
+        wallet = wallet_;
+    }
+
+    function attemptNestedExecution() external {
+        (bool success,) = address(wallet).call(
+            abi.encodeWithSelector(
+                wallet.execute.selector,
+                address(this),
+                0,
+                1,
+                bytes(""),
+                new bytes[](0)
+            )
+        );
+        require(!success, "nested execution unexpectedly succeeded");
+    }
 }
 
 contract FailingReceiver {
@@ -99,6 +122,35 @@ contract ASISMasterSafeTest {
         wallet.execute(address(receiver), 0, 500_000, changedData, sigs);
     }
 
+    function testP1HighSCanonicalSignatureRejected() public {
+        bytes memory data = abi.encodeCall(receiver.add, (1));
+        bytes[] memory sigs = _validSignatures(address(receiver), data);
+        bytes memory original = sigs[0];
+        bytes32 r;
+        bytes32 s;
+        uint8 v;
+        assembly {
+            r := mload(add(original, 32))
+            s := mload(add(original, 64))
+            v := byte(0, mload(add(original, 96)))
+        }
+        uint256 curveOrder =
+            0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141;
+        uint8 highV = v == 27 ? 28 : 27;
+        sigs[0] = abi.encodePacked(r, bytes32(curveOrder - uint256(s)), highV);
+        vm.expectRevert();
+        wallet.execute(address(receiver), 0, 500_000, data, sigs);
+    }
+
+    function testP1ValueAndGasLimitTamperingRejected() public {
+        bytes memory data = abi.encodeCall(receiver.add, (1));
+        bytes[] memory sigs = _sign(wallet.transactionDigest(address(receiver), 0, 500_000, data), 7);
+        vm.expectRevert();
+        wallet.execute(address(receiver), 1, 500_000, data, sigs);
+        vm.expectRevert();
+        wallet.execute(address(receiver), 0, 500_001, data, sigs);
+    }
+
     function testP1ReplayAfterSuccessRejected() public {
         bytes memory data = abi.encodeCall(receiver.add, (1));
         bytes[] memory sigs = _validSignatures(address(receiver), data);
@@ -145,6 +197,14 @@ contract ASISMasterSafeTest {
         require(receiver.total() == 3, "P2: seven owners did not authorize");
     }
 
+    function testP2DuplicateSignatureRejected() public {
+        bytes memory data = abi.encodeCall(receiver.add, (1));
+        bytes[] memory sigs = _validSignatures(address(receiver), data);
+        for (uint256 i = 1; i < sigs.length; ++i) sigs[i] = sigs[0];
+        vm.expectRevert();
+        wallet.execute(address(receiver), 0, 500_000, data, sigs);
+    }
+
     function testP2NonOwnerSignatureRejected() public {
         bytes memory data = abi.encodeCall(receiver.add, (1));
         bytes32 digest = wallet.transactionDigest(address(receiver), 0, 500_000, data);
@@ -178,6 +238,22 @@ contract ASISMasterSafeTest {
         bytes[] memory sigs = _sign(wallet.transactionDigest(address(receiver), 0, 500_000, data), 7);
         wallet.execute(address(receiver), 0, 500_000, data, sigs);
         require(receiver.total() == 4, "P3: CALL failed");
+    }
+
+    function testP3ValueTransferIsBoundAndDelivered() public {
+        vm.deal(address(wallet), 1 ether);
+        bytes memory data = abi.encodeCall(receiver.add, (1));
+        bytes32 digest = wallet.transactionDigest(address(receiver), 1 ether, 500_000, data);
+        bytes[] memory sigs = _sign(digest, 7);
+        wallet.execute(address(receiver), 1 ether, 500_000, data, sigs);
+        require(receiver.received() == 1 ether, "P3: value not delivered");
+    }
+
+    function testP3ReentrantExecutionBlocked() public {
+        ReentrantTarget target = new ReentrantTarget(wallet);
+        bytes memory data = abi.encodeCall(target.attemptNestedExecution, ());
+        bytes[] memory sigs = _sign(wallet.transactionDigest(address(target), 0, 500_000, data), 7);
+        wallet.execute(address(target), 0, 500_000, data, sigs);
     }
 
     function testP3FailedCallRollsBackNonce() public {
