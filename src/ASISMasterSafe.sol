@@ -135,7 +135,7 @@ contract ASISMasterSafe {
         if (!success) revert ExecutionFailed();
 
         _entered = false;
-        return "";
+        return new bytes(0);
     }
 
     function _recover(bytes32 digest, bytes calldata signature) private pure returns (address signer) {
