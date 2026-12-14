@@ -49,11 +49,11 @@ The automated tests cover only a subset of each procedure. See [AUTOMATED-TEST-R
 ## Current disposition
 
 Implementation candidate: ADDED  
-Automated test suite: ADDED, NOT YET EXECUTED  
-P1: NOT RUN  
-P2: NOT RUN  
-P3: NOT RUN  
-P4: NOT RUN  
+Automated regression suite: PASS (23/23; subset coverage only)  
+P1: AUTOMATED TEST SUBSET PASS; INDEPENDENT REVIEW PENDING  
+P2: AUTOMATED TEST SUBSET PASS; SIGNER EVIDENCE PENDING  
+P3: AUTOMATED TEST SUBSET PASS; FULL ADVERSARIAL REVIEW PENDING  
+P4: PARTIAL AUTOMATED TEST PASS; INDEPENDENT STORAGE REVIEW PENDING  
 Independent audit: NOT PERFORMED  
 Production release: BLOCKED  
 Deployment: NOT AUTHORIZED
