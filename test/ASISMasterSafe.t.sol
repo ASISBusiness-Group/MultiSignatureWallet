@@ -13,7 +13,12 @@ interface Vm {
 
 contract Receiver {
     uint256 public total;
-    function add(uint256 amount) external payable { total += amount; }
+    uint256 public received;
+
+    function add(uint256 amount) external payable {
+        total += amount;
+        received += msg.value;
+    }
 }
 
 contract ReentrantTarget {
