@@ -42,9 +42,9 @@
     "No deployment or transaction execution is authorized."
   ],
   "test_execution": {
-    "workflow_run_id": 49246725872,
-    "workflow_url": "https://github.com/ASISBusiness-Group/MultiSignatureWallet/actions/runs/49246725872",
-    "commit_sha": "fea45767e025bad68c65071050ebd577efd76573",
+    "workflow_run_id": 49247088365,
+    "workflow_url": "https://github.com/ASISBusiness-Group/MultiSignatureWallet/actions/runs/49247088365",
+    "commit_sha": "e0d76dc08bf98ceffb61421d38a61314134f5617",
     "foundry_version": "1.10.1",
     "solc_version": "0.8.24",
     "total_tests": 23,
@@ -55,7 +55,7 @@
     "fuzz_runs_per_property": 512,
     "build": "SUCCESS",
     "storage_layout_inspection": "SUCCESS",
-    "formatting": "WARNING",
+    "formatting": "PASS",
     "lint_warnings": [
       "require-revert-in-loop: bounded fixed-length owner and signature validation loops; reviewer disposition pending"
     ],
