@@ -131,7 +131,14 @@ contract ASISMasterSafe {
         nonce = executedNonce + 1;
 
         emit TransactionExecuted(executedNonce, to, value, gasLimit, keccak256(data));
-        (bool success,) = to.call{gas: gasLimit, value: value}(data);
+
+        // The target and value are authorized by the seven signatures above.
+        // Copy calldata once, then CALL with a zero-sized output area to avoid return-data bombs.
+        bytes memory callData = data;
+        bool success;
+        assembly {
+            success := call(gasLimit, to, value, add(callData, 32), mload(callData), 0, 0)
+        }
         if (!success) revert ExecutionFailed();
 
         _entered = false;
