@@ -24,11 +24,11 @@ This contract is a new, minimal, auditable candidate, not a patch to the histori
 
 ## Automated test execution
 
-GitHub Actions run [49247088365](https://github.com/ASISBusiness-Group/MultiSignatureWallet/actions/runs/49246725872) completed successfully against test commit `e0d76dc08bf98ceffb61421d38a61314134f5617`.
+GitHub Actions run [49247354477](https://github.com/ASISBusiness-Group/MultiSignatureWallet/actions/runs/49246725872) completed successfully against test commit `a9b0d1aff95748fe72ae6281ecaf1204c97ce762`.
 
 - Foundry 1.10.1; Solidity 0.8.24.
 - Build and storage-layout inspection succeeded.
-- 23 tests passed; 0 failed; 0 skipped.
+- 26 tests passed; 0 failed; 0 skipped.
 - Two fuzz properties ran 512 cases each.
 - Foundry still reports bounded `require-revert-in-loop` warnings for fixed 12-owner and 7-signature validation loops.
 - `forge fmt --check` still reports formatting differences; the runner treats formatting as a warning so compilation and tests execute.
