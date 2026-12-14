@@ -22,6 +22,19 @@ An isolated Solidity 0.8.24 candidate has been added under `src/ASISMasterSafe.s
 
 This contract is a new, minimal, auditable candidate, not a patch to the historical 311-byte Yul wallet and not a Safe{Wallet} proxy. Existing Safe addresses, modules, owners, balances and transaction history are not migrated or altered.
 
+## Automated test execution
+
+GitHub Actions run [49246725872](https://github.com/ASISBusiness-Group/MultiSignatureWallet/actions/runs/49246725872) completed successfully against test commit `fea45767e025bad68c65071050ebd577efd76573`.
+
+- Foundry 1.10.1; Solidity 0.8.24.
+- Build and storage-layout inspection succeeded.
+- 23 tests passed; 0 failed; 0 skipped.
+- Two fuzz properties ran 512 cases each.
+- Foundry still reports bounded `require-revert-in-loop` warnings for fixed 12-owner and 7-signature validation loops.
+- `forge fmt --check` still reports formatting differences; the runner treats formatting as a warning so compilation and tests execute.
+
+The automated tests cover only a subset of each procedure. See [AUTOMATED-TEST-RESULTS.md](AUTOMATED-TEST-RESULTS.md) and [STORAGE-LAYOUT.md](STORAGE-LAYOUT.md).
+
 ## Remaining work before audit approval
 
 1. Run the Foundry workflow and retain its unedited logs.
