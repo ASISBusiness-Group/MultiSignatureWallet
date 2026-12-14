@@ -1,0 +1,34 @@
+name: ASISBUSINESS Master Safe Four-Procedure Audit
+
+on:
+  push:
+    branches:
+      - audit/four-procedure-master-safe
+  pull_request:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  p1-p4:
+    name: P1-P4 deterministic and fuzz regression suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+
+      - name: Run formatting, build and audit tests
+        run: bash scripts/run-master-safe-audit.sh
+
+      - name: Preserve audit status
+        if: always()
+        run: |
+          echo "Deployment is prohibited by this workflow."
+          echo "A successful run is not an independent audit or production authorization."
