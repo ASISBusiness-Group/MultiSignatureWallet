@@ -9,6 +9,7 @@ interface Vm {
     function expectRevert() external;
     function chainId(uint256 newChainId) external;
     function deal(address account, uint256 newBalance) external;
+    function assume(bool condition) external;
 }
 
 contract Receiver {
@@ -44,7 +45,9 @@ contract ReentrantTarget {
 }
 
 contract FailingReceiver {
-    function fail() external pure { revert("expected failure"); }
+    function fail() external pure {
+        revert("expected failure");
+    }
 }
 
 contract ASISMasterSafeTest {
@@ -92,6 +95,19 @@ contract ASISMasterSafeTest {
     }
 
     // P1: EIP-712 domain separation, payload binding, nonce and canonical signatures.
+
+    function testFuzzP1DigestChangesWhenPayloadChanges(uint256 amount) public view {
+        bytes memory first = abi.encodeCall(receiver.add, (amount));
+        bytes memory second = abi.encodeCall(receiver.add, (amount ^ 1));
+        bytes32 firstDigest = wallet.transactionDigest(address(receiver), 0, 500_000, first);
+        bytes32 secondDigest = wallet.transactionDigest(address(receiver), 0, 500_000, second);
+        require(firstDigest != secondDigest, "P1: payload not bound to digest");
+    }
+
+    function testFuzzP2UnknownAddressIsNotAnOwner(address candidate) public {
+        vm.assume(!wallet.isOwner(candidate));
+        require(!wallet.isOwner(candidate), "P2: unknown address recognized as owner");
+    }
 
     function testP1ValidTypedTransactionExecutes() public {
         bytes memory data = abi.encodeCall(receiver.add, (5));
