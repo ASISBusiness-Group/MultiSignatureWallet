@@ -2,9 +2,9 @@
 
 **Repository:** ASISBusiness-Group/MultiSignatureWallet  
 **Branch:** audit/four-procedure-master-safe  
-**Test commit:** fea45767e025bad68c65071050ebd577efd76573  
+**Test commit:** e0d76dc08bf98ceffb61421d38a61314134f5617  
 **Workflow:** ASISBUSINESS Master Safe Four-Procedure Audit  
-**Workflow run:** [49246725872](https://github.com/ASISBusiness-Group/MultiSignatureWallet/actions/runs/49246725872)  
+**Workflow run:** [49247088365](https://github.com/ASISBusiness-Group/MultiSignatureWallet/actions/runs/49246725872)  
 **Foundry:** 1.10.1  
 **Solidity:** 0.8.24  
 **Build:** successful  
@@ -13,6 +13,8 @@
 ## Result
 
 **23 tests passed, 0 failed, 0 skipped.**
+
+Formatting check: PASS. Build and storage-layout inspection: PASS.
 
 The two fuzz properties each completed 512 runs:
 - P1 payload changes produce a different EIP-712 transaction digest.
@@ -32,7 +34,7 @@ These labels mean the included automated tests passed. They do not mean each com
 ## Static-analysis and formatting notes
 
 - Foundry lint continues to report bounded `require-revert-in-loop` warnings. The constructor iterates over a fixed 12-owner array; signature verification iterates over exactly 7 signatures. The checks fail closed. The warnings remain visible and require reviewer disposition.
-- `forge fmt --check` reports formatting differences. The audit runner currently treats formatting as a warning so that build and tests still execute. Formatting should be normalized before merge.
+- `forge fmt --check` passed in the final recorded run. Formatting should be normalized before merge.
 - Earlier iterations exposed and corrected: an uninitialized comparison variable, return-data copying, and event-ordering warnings. The final run no longer reported the earlier `uninitialized-local`, `return-bomb`, `reentrancy-events`, or `arbitrary-send-eth` warnings.
 
 ## Still outstanding
