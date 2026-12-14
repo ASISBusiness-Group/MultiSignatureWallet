@@ -15,6 +15,10 @@ contract Receiver {
     function add(uint256 amount) external payable { total += amount; }
 }
 
+contract FailingReceiver {
+    function fail() external pure { revert("expected failure"); }
+}
+
 contract ASISMasterSafeTest {
     Vm private constant vm = Vm(address(uint160(uint256(keccak256("hevm cheat code")))));
     uint256[12] private keys;
@@ -80,10 +84,11 @@ contract ASISMasterSafeTest {
     function testP1CrossChainReplayRejected() public {
         bytes memory data = abi.encodeCall(receiver.add, (1));
         bytes[] memory sigs = _validSignatures(address(receiver), data);
-        vm.chainId(block.chainid + 1);
+        uint256 originalChainId = block.chainid;
+        vm.chainId(originalChainId + 1);
         vm.expectRevert();
         wallet.execute(address(receiver), 0, 500_000, data, sigs);
-        vm.chainId(1);
+        vm.chainId(originalChainId);
     }
 
     function testP1PayloadTamperingRejected() public {
@@ -168,7 +173,7 @@ contract ASISMasterSafeTest {
 
     // P3: CALL-only execution, reentrancy exclusion and atomic failure.
 
-    function testP3ExecutionUsesCallAndTransfersValue() public {
+    function testP3ExecutionUsesCall() public {
         bytes memory data = abi.encodeCall(receiver.add, (4));
         bytes[] memory sigs = _sign(wallet.transactionDigest(address(receiver), 0, 500_000, data), 7);
         wallet.execute(address(receiver), 0, 500_000, data, sigs);
@@ -176,11 +181,11 @@ contract ASISMasterSafeTest {
     }
 
     function testP3FailedCallRollsBackNonce() public {
-        address noCode = address(0xBEEF);
-        bytes memory data = hex"deadbeef";
-        bytes[] memory sigs = _sign(wallet.transactionDigest(noCode, 0, 100_000, data), 7);
+        FailingReceiver failing = new FailingReceiver();
+        bytes memory data = abi.encodeCall(failing.fail, ());
+        bytes[] memory sigs = _sign(wallet.transactionDigest(address(failing), 0, 100_000, data), 7);
         vm.expectRevert();
-        wallet.execute(noCode, 0, 100_000, data, sigs);
+        wallet.execute(address(failing), 0, 100_000, data, sigs);
         require(wallet.nonce() == 0, "P3: nonce not rolled back");
     }
 
