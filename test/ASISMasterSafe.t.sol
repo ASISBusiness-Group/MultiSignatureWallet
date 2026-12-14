@@ -42,6 +42,12 @@ contract FailingReceiver {
     }
 }
 
+contract LargeReturnReceiver {
+    function returnLarge() external pure returns (bytes memory) {
+        return new bytes(32_768);
+    }
+}
+
 contract ASISMasterSafeTest {
     Vm private constant vm = Vm(address(uint160(uint256(keccak256("hevm cheat code")))));
     uint256[12] private keys;
@@ -154,6 +160,40 @@ contract ASISMasterSafeTest {
         wallet.execute(address(receiver), 0, 500_000, data, sigs);
     }
 
+    function testP1MalformedSignatureEncodingsRejected() public {
+        bytes memory data = abi.encodeCall(receiver.add, (1));
+
+        bytes[] memory zeroR = _validSignatures(address(receiver), data);
+        bytes memory sigR = zeroR[0];
+        assembly {
+            mstore(add(sigR, 32), 0)
+        }
+        zeroR[0] = sigR;
+        vm.expectRevert();
+        wallet.execute(address(receiver), 0, 500_000, data, zeroR);
+
+        bytes[] memory zeroS = _validSignatures(address(receiver), data);
+        bytes memory sigS = zeroS[0];
+        assembly {
+            mstore(add(sigS, 64), 0)
+        }
+        zeroS[0] = sigS;
+        vm.expectRevert();
+        wallet.execute(address(receiver), 0, 500_000, data, zeroS);
+
+        bytes[] memory invalidV = _validSignatures(address(receiver), data);
+        bytes memory sigV = invalidV[0];
+        sigV[64] = 0x01;
+        invalidV[0] = sigV;
+        vm.expectRevert();
+        wallet.execute(address(receiver), 0, 500_000, data, invalidV);
+
+        bytes[] memory truncated = _validSignatures(address(receiver), data);
+        truncated[0] = new bytes(64);
+        vm.expectRevert();
+        wallet.execute(address(receiver), 0, 500_000, data, truncated);
+    }
+
     function testP1ValueAndGasLimitTamperingRejected() public {
         bytes memory data = abi.encodeCall(receiver.add, (1));
         bytes[] memory sigs = _sign(wallet.transactionDigest(address(receiver), 0, 500_000, data), 7);
@@ -178,6 +218,14 @@ contract ASISMasterSafeTest {
         for (uint256 i; i < 11; ++i) shortList[i] = owners[i];
         vm.expectRevert();
         new ASISMasterSafe(shortList);
+    }
+
+    function testP2ConstructorRejectsThirteenOwners() public {
+        address[] memory longList = new address[](13);
+        for (uint256 i; i < 12; ++i) longList[i] = owners[i];
+        longList[12] = vm.addr(99);
+        vm.expectRevert();
+        new ASISMasterSafe(longList);
     }
 
     function testP2ConstructorRejectsDuplicateOwner() public {
@@ -266,6 +314,14 @@ contract ASISMasterSafeTest {
         bytes memory data = abi.encodeCall(target.attemptNestedExecution, ());
         bytes[] memory sigs = _sign(wallet.transactionDigest(address(target), 0, 500_000, data), 7);
         wallet.execute(address(target), 0, 500_000, data, sigs);
+    }
+
+    function testP3LargeReturnDataIsNotCopied() public {
+        LargeReturnReceiver target = new LargeReturnReceiver();
+        bytes memory data = abi.encodeCall(target.returnLarge, ());
+        bytes[] memory sigs = _sign(wallet.transactionDigest(address(target), 0, 1_500_000, data), 7);
+        wallet.execute(address(target), 0, 1_500_000, data, sigs);
+        require(wallet.nonce() == 1, "P3: large return-data call failed");
     }
 
     function testP3FailedCallRollsBackNonce() public {
