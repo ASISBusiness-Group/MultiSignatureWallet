@@ -30,16 +30,8 @@ contract ReentrantTarget {
     }
 
     function attemptNestedExecution() external {
-        (bool success,) = address(wallet).call(
-            abi.encodeWithSelector(
-                wallet.execute.selector,
-                address(this),
-                0,
-                1,
-                bytes(""),
-                new bytes[](0)
-            )
-        );
+        (bool success,) = address(wallet)
+            .call(abi.encodeWithSelector(wallet.execute.selector, address(this), 0, 1, bytes(""), new bytes[](0)));
         require(!success, "nested execution unexpectedly succeeded");
     }
 }
@@ -155,8 +147,7 @@ contract ASISMasterSafeTest {
             s := mload(add(original, 64))
             v := byte(0, mload(add(original, 96)))
         }
-        uint256 curveOrder =
-            0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141;
+        uint256 curveOrder = 0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141;
         uint8 highV = v == 27 ? 28 : 27;
         sigs[0] = abi.encodePacked(r, bytes32(curveOrder - uint256(s)), highV);
         vm.expectRevert();
