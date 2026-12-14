@@ -84,16 +84,18 @@ contract ASISMasterSafe {
         uint256 value,
         uint256 gasLimit,
         bytes calldata data
-    ) public view returns (bytes32) {
+    ) external view returns (bytes32) {
+        return _transactionDigest(to, value, gasLimit, keccak256(data));
+    }
+
+    function _transactionDigest(
+        address to,
+        uint256 value,
+        uint256 gasLimit,
+        bytes32 dataHash
+    ) private view returns (bytes32) {
         bytes32 structHash = keccak256(
-            abi.encode(
-                TRANSACTION_TYPEHASH,
-                nonce,
-                to,
-                value,
-                gasLimit,
-                keccak256(data)
-            )
+            abi.encode(TRANSACTION_TYPEHASH, nonce, to, value, gasLimit, dataHash)
         );
         return keccak256(abi.encodePacked("\x19\x01", domainSeparator(), structHash));
     }
@@ -115,7 +117,7 @@ contract ASISMasterSafe {
 
         _entered = true;
 
-        bytes32 digest = transactionDigest(to, value, gasLimit, data);
+        bytes32 digest = _transactionDigest(to, value, gasLimit, keccak256(data));
         address previous;
 
         for (uint256 i; i < THRESHOLD; ++i) {
