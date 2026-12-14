@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0.0",
+  "project": "ASISBUSINESS Master Safe",
+  "repository": "ASISBusiness-Group/MultiSignatureWallet",
+  "review_branch": "audit/four-procedure-master-safe",
+  "target_policy": {
+    "network": "ethereum",
+    "chain_id": 1,
+    "owner_count": 12,
+    "threshold": 7
+  },
+  "deployment_authorized": false,
+  "production_release": "BLOCKED",
+  "independent_audit": "NOT_PERFORMED",
+  "procedures": {
+    "P1": {
+      "name": "Cryptographic integrity and replay protection",
+      "status": "AUTOMATED_TESTS_PASS_REVIEW_PENDING",
+      "evidence_complete": false
+    },
+    "P2": {
+      "name": "Signer authorization and threshold invariants",
+      "status": "AUTOMATED_TESTS_PASS_REVIEW_PENDING",
+      "evidence_complete": false
+    },
+    "P3": {
+      "name": "Execution authority and delegatecall safety",
+      "status": "AUTOMATED_TESTS_PASS_REVIEW_PENDING",
+      "evidence_complete": false
+    },
+    "P4": {
+      "name": "Storage integrity and helper compatibility",
+      "status": "PARTIAL_AUTOMATED_TESTS_PASS_REVIEW_PENDING",
+      "evidence_complete": false
+    }
+  },
+  "release_rule": "P1=PASS AND P2=PASS AND P3=PASS AND P4=PASS AND INDEPENDENT_REVIEW=PASS AND EXPLICIT_DEPLOYMENT_AUTHORIZATION=true",
+  "notes": [
+    "Automated regression tests passed for the included test subset; this is not full audit closure.",
+    "P1 malformed-signature tests cover high-s, zero-r, zero-s, invalid-v and truncated signatures; oversized-signature coverage remains open.",
+    "The legacy Yul implementation and legacy helper were not modified or approved.",
+    "Owner addresses and signer identities remain subject to independent verification.",
+    "No deployment or transaction execution is authorized."
+  ],
+  "test_execution": {
+    "workflow_run_id": 49247354477,
+    "workflow_url": "https://github.com/ASISBusiness-Group/MultiSignatureWallet/actions/runs/49247354477",
+    "commit_sha": "a9b0d1aff95748fe72ae6281ecaf1204c97ce762",
+    "foundry_version": "1.10.1",
+    "solc_version": "0.8.24",
+    "total_tests": 26,
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "fuzz_properties": 2,
+    "fuzz_runs_per_property": 512,
+    "build": "SUCCESS",
+    "storage_layout_inspection": "SUCCESS",
+    "formatting": "PASS",
+    "lint_warnings": [
+      "require-revert-in-loop: bounded fixed-length owner and signature validation loops; reviewer disposition pending"
+    ],
+    "independent_review": "NOT_PERFORMED"
+  }
+}
